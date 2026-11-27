@@ -29,7 +29,7 @@ A full-stack web application that lets hostel students report maintenance and fa
 
 **Backend**
 - Node.js + Express
-- Prisma ORM (v6) + MySQL
+- Prisma ORM (v6) + PostgreSQL
 - JWT-based authentication
 - Multer for photo uploads
 
@@ -103,7 +103,7 @@ All protected routes require `Authorization: Bearer <token>`.
 
 ## Quick Start (Docker)
 
-The fastest way to run this project — no local Node.js or MySQL installation required.
+The fastest way to run this project — no local Node.js or PostgreSQL installation required.
 
 **Prerequisites:** Docker and Docker Compose installed.
 
@@ -113,12 +113,12 @@ cd hostel-complaint-system
 docker compose up --build
 ```
 
-That's it. This spins up MySQL, runs database migrations automatically, and starts both the backend and frontend.
+That's it. This spins up PostgreSQL, runs database migrations automatically, and starts both the backend and frontend.
 
 - Frontend: `http://localhost:5173`
 - Backend API: `http://localhost:5000/api`
 
-First run takes a few minutes while images build and MySQL initializes. Subsequent runs are much faster with `docker compose up`.
+First run takes a few minutes while images build and PostgreSQL initializes. Subsequent runs are much faster with `docker compose up`.
 
 ### Backend
 
@@ -129,7 +129,7 @@ npm install
 
 Create a `.env` file in `backend/`:
 ```
-DATABASE_URL="mysql://user:password@localhost:3306/hostel_complaints"
+DATABASE_URL="postgresql://user:password@localhost:5432/hostel_complaints"
 JWT_SECRET="your-secret-here"
 PORT=5000
 ```
@@ -149,6 +149,32 @@ npm run dev
 ```
 
 The frontend expects the backend running at `http://localhost:5000`.
+
+## Deploy on Render
+
+For a fresh deployment, create a Blueprint from this repository with `render.yaml`.
+The Blueprint uses a free web service and a paid PostgreSQL database to avoid the
+30-day expiration of free Render databases. It builds the frontend, applies
+pending migrations at startup, and checks database access at `/health`.
+
+For an existing Render service, keep its database if it is reachable and contains
+data you want to preserve. Use the repository root for the service, copy the build
+and start commands from `render.yaml`, set `DATABASE_URL` to the database's
+internal PostgreSQL connection string, and configure `JWT_SECRET` and the
+`/health` health check. If the database is unavailable, check the Render logs
+and database status before switching the connection string. Restore from a backup
+if you need existing accounts or complaints on a replacement database.
+
+For a fresh database, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your environment
+and run `npm --prefix backend run seed:admin` from the repository root with the
+target database connection after migrations. Use an external connection string
+when running from outside Render's private network. The seed command preserves
+existing accounts. Create workers from the admin dashboard, and register
+students through the app.
+
+Uploaded photos are stored on the web service filesystem. Use a paid web
+service with a persistent disk mounted at the backend's `src/uploads`
+directory if photos must survive restarts or deploys.
 
 ## Notes
 

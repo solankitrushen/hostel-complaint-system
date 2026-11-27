@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon src/server.js",
-    "start": "node src/server.js"
+    "start": "node src/server.js",
+    "start:deploy": "prisma migrate deploy && npm start",
+    "seed:admin": "node seed-admin.js"
   },
   "keywords": [],
   "author": "",

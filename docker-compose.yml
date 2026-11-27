@@ -1,16 +1,16 @@
 services:
-  mysql:
-    image: mysql:8
+  postgres:
+    image: postgres:17
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: hostel_complaints
+      POSTGRES_PASSWORD: rootpassword
+      POSTGRES_DB: hostel_complaints
     ports:
-      - "3306:3306"
+      - "5432:5432"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "hostel_complaints"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -21,11 +21,11 @@ services:
     ports:
       - "5000:5000"
     environment:
-      DATABASE_URL: "mysql://root:rootpassword@mysql:3306/hostel_complaints"
+      DATABASE_URL: "postgresql://postgres:rootpassword@postgres:5432/hostel_complaints"
       JWT_SECRET: "change-this-secret-in-production"
       PORT: 5000
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     volumes:
       - uploads_data:/app/src/uploads
@@ -39,5 +39,5 @@ services:
       - backend
 
 volumes:
-  mysql_data:
+  postgres_data:
   uploads_data:

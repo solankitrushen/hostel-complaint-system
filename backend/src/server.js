@@ -2,6 +2,12 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const prisma = require('./prisma');
+
+if (!process.env.DATABASE_URL?.trim() || !process.env.JWT_SECRET?.trim()) {
+  console.error('DATABASE_URL and JWT_SECRET must be set before starting the server.');
+  process.exit(1);
+}
 
 const app = express();
 
@@ -21,9 +27,20 @@ app.use('/api/stats', statsRoutes);
 const userRoutes = require('./routes/user.routes');
 app.use('/api/users', userRoutes);
 
-app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+app.get('/health', async (req, res) => {
+  try {
+    await prisma.user.findFirst({ select: { id: true } });
+    res.sendStatus(200);
+  } catch (err) {
+    console.error('Database health check failed:', err.code || err.errorCode || err.name);
+    res.sendStatus(503);
+  }
+});
+
+const frontendDist = path.join(__dirname, '../../frontend/dist');
+app.use(express.static(frontendDist));
 app.get('/{*splat}', (req, res) => {
-  res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
+  res.sendFile('index.html', { root: frontendDist });
 });
 
 const PORT = process.env.PORT || 5000;
